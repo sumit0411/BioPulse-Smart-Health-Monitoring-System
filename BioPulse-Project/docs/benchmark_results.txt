@@ -1,0 +1,27 @@
+BIOPULSE BENCHMARK RESULTS
+==========================
+JVM: 21.0.13.1 | CPUs: 1
+
+[1] Triage engine throughput
+    2,000,000 evaluations in 43.0 ms -> 21 ns per evaluation (checksum 5610000)
+
+[2] Thread-safety of PatientUser (synchronized)
+    8 threads x 5,000 records = 40,000 expected, 40,000 counted -> NO LOST UPDATES (43.7 ms)
+    History cap holds: 10,000 <= 10,000
+
+[3] Serialization scaling (save / load / CSV export)
+    records   save ms    load ms    csv ms     file KB   
+    100       3.68       18.40      33.69      5         
+    1000      7.57       27.61      48.82      46        
+    5000      18.45      44.58      55.48      230       
+    10000     29.92      54.51      64.31      459       
+
+[4] Design alternative: save-per-packet vs auto-save (150 packets, 1,000-record history)
+    Save on every packet : 376.2 ms of I/O work
+    Batched auto-save    : 1.8 ms of I/O work (204x less)
+
+[5] TCP round-trip (packet -> triage -> store -> reply), loopback, 500 packets
+    avg 0.160 ms | p95 0.284 ms | max 7.409 ms | stored 520 records
+    (ESP32 sends one packet per 2000 ms, so server load is < 0.1% of capacity)
+
+
